@@ -42,3 +42,5 @@ class PredictionRequest(BaseModel):
 class PredictionResponse(BaseModel):
     predicted_demand: float
     shortage_risk: str
+    demand_model_predictions: list[dict[str, str | float]]
+    shortage_model_predictions: list[dict[str, str]]

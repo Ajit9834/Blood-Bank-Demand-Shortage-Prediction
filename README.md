@@ -450,17 +450,12 @@ cd Blood-Bank-Demand-Shortage-Prediction
 
 ### Deploying the Backend to Render
 
-This repository includes a `render.yaml` configuration file for automatic deployment:
+For a new Render web service, connect this GitHub repository and configure:
 
-1. Push your repository to GitHub.
-2. Log in to [Render](https://render.com) and create a new **Blueprint Instance** pointing to your repository.
-3. Render automatically reads `render.yaml` to configure:
-   - **Build Command:** `pip install -r Backend/requirements.txt`
-   - **Start Command:** `cd Backend && uvicorn api.main:app --host 0.0.0.0 --port $PORT`
-4. Set your production environment variables in the Render dashboard:
-   - `CORS_ORIGINS`: `https://bloodbankdemandshortageprediction.vercel.app`
-   - `DATABASE_URL`: Your managed PostgreSQL connection URL.
-   - `RESEND_API_KEY` and `RESEND_FROM_EMAIL` (if utilizing email features).
+1. **Root Directory:** `Backend`
+2. **Build Command:** `pip install -r requirements.txt`
+3. **Start Command:** `uvicorn api.main:app --host 0.0.0.0 --port $PORT`
+4. Set `CORS_ORIGINS` to the Vercel frontend origin if the browser calls Render directly. The current Vercel rewrite proxies `/api/*` requests.
 
 ### Deploying the Frontend to Vercel
 
@@ -470,6 +465,20 @@ This repository includes a `render.yaml` configuration file for automatic deploy
 4. Add environment variables:
    - `VITE_API_BASE_URL`: `/api`
 5. Vercel uses `Frontend/vercel.json` to proxy `/api/*` traffic directly to your backend instance on Render while injecting modern security headers (`HSTS`, `X-Frame-Options`, `X-Content-Type-Options`).
+
+### Deploying the optional Streamlit companion
+
+The Streamlit app is a separate dashboard that calls the existing FastAPI API; it does not replace the Vercel frontend or host the API.
+
+1. In [Streamlit Community Cloud](https://share.streamlit.io/), create an app from this GitHub repository and branch.
+2. Set **Main file path** to `Backend/streamlit_app.py`. Its root `requirements.txt` installs only the Streamlit UI dependencies.
+3. In the app's settings, add this secret, using the deployed Render API URL:
+
+   ```toml
+   BACKEND_API_URL = "https://blood-bank-demand-shortage-prediction-1.onrender.com/api"
+   ```
+
+4. Deploy the app. Future pushes to the selected GitHub branch trigger Streamlit redeployment. The Vercel app remains unchanged.
 
 ---
 
@@ -483,9 +492,9 @@ pytest -v
 ```
 
 The test suite covers:
-- Core API health and prediction endpoints (`tests/test_api.py`).
-- Inventory management, analytics, and CSV streaming (`tests/test_operations.py`).
-- User registration, authentication, sessions, and password recovery workflows (`tests/test_auth.py`).
+- Core API health and prediction endpoints (`Backend/tests/test_api.py`).
+- Inventory management, analytics, and CSV streaming (`Backend/tests/test_operations.py`).
+- Streamlit API URL handling and backend error reporting (`Backend/tests/test_streamlit_client.py`).
 
 ---
 

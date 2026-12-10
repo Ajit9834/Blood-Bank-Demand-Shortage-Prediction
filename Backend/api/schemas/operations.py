@@ -115,6 +115,11 @@ class ConfusionMatrixData(BaseModel):
     entries: list[ConfusionMatrixEntry]
 
 
+class ConfusionMatrix(BaseModel):
+    labels: list[str]
+    values: list[list[int]]
+
+
 class ClassificationModelMetric(BaseModel):
     model: str
     accuracy: float
@@ -127,6 +132,7 @@ class ClassificationModelMetric(BaseModel):
 class ModelComparisonResponse(BaseModel):
     demand_models: list[DemandModelMetric]
     shortage_models: list[ClassificationModelMetric]
+    shortage_confusion_matrix: ConfusionMatrix
     # Name of the model selected as best for each task
     demand_best_model: str = ""
     shortage_best_model: str = ""

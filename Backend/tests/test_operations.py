@@ -34,6 +34,31 @@ def test_operations_get_endpoints():
         assert response.status_code == 200, endpoint
 
 
+def test_cors_allows_vite_port_5174():
+    response = client.options(
+        "/api/inventory",
+        headers={
+            "Origin": "http://127.0.0.1:5174",
+            "Access-Control-Request-Method": "GET",
+            "Access-Control-Request-Headers": "content-type",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "http://127.0.0.1:5174"
+
+
+def test_model_comparison_includes_xgboost_confusion_matrix():
+    response = client.get("/api/models/comparison")
+
+    assert response.status_code == 200
+    matrix = response.json()["shortage_confusion_matrix"]
+    assert set(matrix["labels"]) == {"Low", "Medium", "High"}
+    assert len(matrix["values"]) == len(matrix["labels"])
+    assert all(len(row) == len(matrix["labels"]) for row in matrix["values"])
+    assert sum(sum(row) for row in matrix["values"]) > 0
+
+
 def test_inventory_validation_and_update():
     invalid = client.post("/api/inventory", json={"blood_group": "invalid", **VALID_INVENTORY})
     assert invalid.status_code == 422

@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from api.routes import auth, health, operations, prediction
+from api.routes import health, operations, prediction
 from src.config import settings
 from src.models.model_loader import load_models
 from src.services.model_performance_service import evaluate_models
@@ -44,4 +44,3 @@ app.include_router(prediction.router)
 app.include_router(health.router, prefix="/api")
 app.include_router(prediction.router, prefix="/api")
 app.include_router(operations.router, prefix="/api")
-app.include_router(auth.router, prefix="/api")

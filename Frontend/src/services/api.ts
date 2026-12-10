@@ -38,6 +38,7 @@ export async function predictDemand(request: PredictionRequest, period: string):
     model: modelData.demand_best_model || "Best Model",
     confidence: 0,
     forecast: [{ label: period, demand: data.predicted_demand }],
+    modelPredictions: data.demand_model_predictions,
   };
 }
 
@@ -55,6 +56,7 @@ export async function predictShortage(request: PredictionRequest): Promise<RiskR
     message: data.shortage_risk === "High"
       ? "Current projected stock may be insufficient to meet expected demand."
       : "Current projected stock is expected to cover demand at the selected risk level.",
+    modelPredictions: data.shortage_model_predictions,
   };
 }
 

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AlertTriangle, Download, LoaderCircle, ShieldCheck, SlidersHorizontal, TrendingUp } from "lucide-react";
-import type { ApiModelComparison, BloodGroup, ForecastResult, PredictionRequest, RiskResult, Season } from "../types";
+import type { ApiModelComparison, BloodGroup, ForecastResult, PredictionRequest, PredictionSnapshot, RiskResult, Season } from "../types";
 import { apiRoutes, downloadCsv, getModelComparison, predictDemand, predictShortage } from "../services/api";
 import { LoadingState, Panel, RiskBadge, SectionHeading, StatusMessage } from "./ui";
 import { bloodGroups } from "../data/mockData";
@@ -10,6 +10,7 @@ type PredictionMode = "demand" | "shortage";
 type LivePredictionPageProps = {
   mode: PredictionMode;
   onToast: (message: string) => void;
+  onPredictionComplete: (prediction: PredictionSnapshot) => void;
 };
 
 const initialRequest: PredictionRequest = {
@@ -54,7 +55,7 @@ function SelectInput({ value, onChange, children }: { value: string; onChange: (
   return <select value={value} onChange={(event) => onChange(event.target.value)} className="w-full rounded-xl border border-[#dfe6ef] bg-white px-3.5 py-3 text-sm font-medium text-[#344862] outline-none focus:border-[#2d6aca] focus:ring-4 focus:ring-[#2d6aca]/10">{children}</select>;
 }
 
-export function LivePredictionPage({ mode, onToast }: LivePredictionPageProps) {
+export function LivePredictionPage({ mode, onToast, onPredictionComplete }: LivePredictionPageProps) {
   const [request, setRequest] = useState<PredictionRequest>(initialRequest);
   const [period, setPeriod] = useState("Next 7 Days");
   const [loading, setLoading] = useState(false);
@@ -76,10 +77,14 @@ export function LivePredictionPage({ mode, onToast }: LivePredictionPageProps) {
       setModelComparison(comparison);
 
       if (mode === "demand") {
-        setDemandResult(await predictDemand(request, period));
+        const result = await predictDemand(request, period);
+        setDemandResult(result);
+        onPredictionComplete({ kind: "demand", result, createdAt: new Date().toISOString() });
         onToast("Demand prediction generated");
       } else {
-        setRiskResult(await predictShortage(request));
+        const result = await predictShortage(request);
+        setRiskResult(result);
+        onPredictionComplete({ kind: "shortage", result, createdAt: new Date().toISOString() });
         onToast("Shortage risk prediction generated");
       }
     } catch (error) {
