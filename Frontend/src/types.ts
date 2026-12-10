@@ -8,25 +8,7 @@ export type PageKey =
   | "analytics"
   | "models"
   | "about"
-  | "login"
-  | "register"
-  | "forgotPassword"
-  | "resetPassword"
   | "notFound";
-
-export interface AuthUser {
-  id: number;
-  email: string;
-  created_at: string;
-}
-
-export interface AuthSession {
-  access_token: string;
-  token_type: "bearer";
-  expires_in: number;
-  expires_at: number;
-  user: AuthUser;
-}
 
 export type BloodGroup = "O+" | "O-" | "A+" | "A-" | "B+" | "B-" | "AB+" | "AB-";
 
@@ -52,6 +34,8 @@ export interface PredictionRequest {
 export interface PredictionResponse {
   predicted_demand: number;
   shortage_risk: RiskLevel;
+  demand_model_predictions: { model: string; predicted_demand: number }[];
+  shortage_model_predictions: { model: string; shortage_risk: RiskLevel }[];
 }
 
 export interface ApiInventoryRecord {
@@ -79,6 +63,10 @@ export interface ApiAnalytics {
 export interface ApiModelComparison {
   demand_models: DemandModelMetric[];
   shortage_models: ClassificationModelMetric[];
+  shortage_confusion_matrix: {
+    labels: string[];
+    values: number[][];
+  };
   evaluated_at: string;
 }
 
@@ -122,6 +110,7 @@ export interface ForecastResult {
   model: string;
   confidence: number;
   forecast: DemandPoint[];
+  modelPredictions?: { model: string; predicted_demand: number }[];
 }
 
 export interface RiskResult {
@@ -132,7 +121,12 @@ export interface RiskResult {
   gap: number;
   coverage: number;
   message: string;
+  modelPredictions?: { model: string; shortage_risk: RiskLevel }[];
 }
+
+export type PredictionSnapshot =
+  | { kind: "demand"; result: ForecastResult; createdAt: string }
+  | { kind: "shortage"; result: RiskResult; createdAt: string };
 
 export interface DemandModelMetric {
   model: string;

@@ -112,9 +112,15 @@ class ClassificationModelMetric(BaseModel):
     f1: float
 
 
+class ConfusionMatrix(BaseModel):
+    labels: list[str]
+    values: list[list[int]]
+
+
 class ModelComparisonResponse(BaseModel):
     demand_models: list[DemandModelMetric]
     shortage_models: list[ClassificationModelMetric]
+    shortage_confusion_matrix: ConfusionMatrix
     evaluated_at: datetime
 
 

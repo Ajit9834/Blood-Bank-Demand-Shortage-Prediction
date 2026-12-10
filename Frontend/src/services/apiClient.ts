@@ -9,11 +9,6 @@ export const apiClient = axios.create({
 });
 
 export const apiRoutes = {
-  authLogin: "/api/auth/login",
-  authRegister: "/api/auth/register",
-  authLogout: "/api/auth/logout",
-  authForgotPassword: "/api/auth/forgot-password",
-  authResetPassword: "/api/auth/reset-password",
   predict: "/api/predict",
   inventory: "/api/inventory",
   analytics: "/api/analytics",

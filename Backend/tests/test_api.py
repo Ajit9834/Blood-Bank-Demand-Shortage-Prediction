@@ -44,3 +44,5 @@ def test_prediction():
     assert "shortage_risk" in data
     assert isinstance(data["predicted_demand"], float)
     assert data["shortage_risk"] in ["High", "Medium", "Low"]
+    assert {item["model"] for item in data["demand_model_predictions"]} == {"Linear Regression", "Random Forest", "XGBoost"}
+    assert {item["model"] for item in data["shortage_model_predictions"]} == {"Logistic Regression", "Random Forest", "XGBoost"}

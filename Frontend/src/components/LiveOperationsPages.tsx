@@ -13,10 +13,6 @@ const pageInfo: Record<PageKey, { title: string; description: string }> = {
   analytics: { title: "Analytics", description: "Live demand, stock, and risk trends" },
   models: { title: "ML Model Performance", description: "Actual evaluation results from trained models" },
   about: { title: "About BloodSight", description: "Blood-bank decision support" },
-  login: { title: "Sign in", description: "Access your BloodSight account" },
-  register: { title: "Create account", description: "Register for BloodSight" },
-  forgotPassword: { title: "Forgot password", description: "Request a secure password reset link" },
-  resetPassword: { title: "Reset password", description: "Choose a new account password" },
   notFound: { title: "Page not found", description: "This page could not be found" },
 };
 
@@ -117,7 +113,25 @@ function ChartPanel({ title, children }: { title: string; children: React.ReactE
 
 export function LiveModelsPage() {
   const models = useRemoteData("models", getModelComparison);
-  return <div className="page-enter space-y-6"><Panel className="p-5 sm:p-6"><SectionHeading title="Actual model performance" description="Metrics evaluated against the chronological test split" action={<button onClick={() => void downloadCsv(apiRoutes.exportModels, "model-performance.csv")} className="inline-flex items-center gap-2 rounded-xl border border-[#dfe6ef] px-3 py-2 text-xs font-semibold text-[#52657e]"><Download size={14} /> Export metrics</button>} /><LoadState loading={models.loading} error={models.error} empty={!models.loading && !models.data} onRetry={() => { void models.reload(); }} />{models.data ? <div className="grid gap-6 xl:grid-cols-2"><MetricTable title="Demand models" headers={["Model", "MAE", "RMSE", "R2"]} rows={models.data.demand_models.map((item) => [item.model, item.mae.toFixed(3), item.rmse.toFixed(3), item.r2.toFixed(3)])} /><MetricTable title="Shortage models" headers={["Model", "Accuracy", "Precision", "Recall", "F1"]} rows={models.data.shortage_models.map((item) => [item.model, item.accuracy.toFixed(3), item.precision.toFixed(3), item.recall.toFixed(3), item.f1.toFixed(3)])} /></div> : null}</Panel></div>;
+  return <div className="page-enter space-y-6"><Panel className="p-5 sm:p-6"><SectionHeading title="Actual model performance" description="Metrics evaluated against the chronological test split" action={<button onClick={() => void downloadCsv(apiRoutes.exportModels, "model-performance.csv")} className="inline-flex items-center gap-2 rounded-xl border border-[#dfe6ef] px-3 py-2 text-xs font-semibold text-[#52657e]"><Download size={14} /> Export metrics</button>} /><LoadState loading={models.loading} error={models.error} empty={!models.loading && !models.data} onRetry={() => { void models.reload(); }} />{models.data ? <div className="space-y-8"><div className="grid gap-6 xl:grid-cols-2"><MetricTable title="Demand models" headers={["Model", "MAE", "RMSE", "R2"]} rows={models.data.demand_models.map((item) => [item.model, item.mae.toFixed(3), item.rmse.toFixed(3), item.r2.toFixed(3)])} /><MetricTable title="Shortage models" headers={["Model", "Accuracy", "Precision", "Recall", "F1"]} rows={models.data.shortage_models.map((item) => [item.model, item.accuracy.toFixed(3), item.precision.toFixed(3), item.recall.toFixed(3), item.f1.toFixed(3)])} /></div><ConfusionMatrixTable labels={models.data.shortage_confusion_matrix.labels} values={models.data.shortage_confusion_matrix.values} /></div> : null}</Panel></div>;
+}
+
+function ConfusionMatrixTable({ labels, values }: { labels: string[]; values: number[][] }) {
+  const maxValue = Math.max(1, ...values.flat());
+  return <section aria-label="XGBoost shortage risk confusion matrix">
+    <div className="mb-3"><h3 className="text-sm font-bold text-[#344862]">XGBoost confusion matrix</h3><p className="mt-1 text-xs text-[#7d8b9c]">Chronological test split · rows are actual classes, columns are predicted classes</p></div>
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[420px] max-w-2xl border-separate border-spacing-1 text-center text-sm">
+        <thead><tr><th className="px-3 py-2 text-left text-[10px] font-bold uppercase text-[#95a1b0]">Actual ↓ / Predicted →</th>{labels.map((label) => <th key={label} className="px-3 py-2 text-xs font-bold text-[#52657e]">{label}</th>)}</tr></thead>
+        <tbody>{labels.map((actual, rowIndex) => <tr key={actual}><th scope="row" className="px-3 py-2 text-left text-xs font-bold text-[#52657e]">{actual}</th>{labels.map((predicted, columnIndex) => {
+          const value = values[rowIndex]?.[columnIndex] ?? 0;
+          const intensity = 0.08 + 0.5 * (value / maxValue);
+          const color = rowIndex === columnIndex ? `rgba(53, 168, 121, ${intensity})` : `rgba(226, 91, 99, ${intensity})`;
+          return <td key={predicted} className="h-14 min-w-20 rounded-md font-bold text-[#263852]" style={{ backgroundColor: color }} aria-label={`${value} actual ${actual}, predicted ${predicted}`}>{value}</td>;
+        })}</tr>)}</tbody>
+      </table>
+    </div>
+  </section>;
 }
 
 function MetricTable({ title, headers, rows }: { title: string; headers: string[]; rows: string[][] }) { return <div><h3 className="mb-3 text-sm font-bold text-[#344862]">{title}</h3><div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="text-[10px] uppercase text-[#95a1b0]">{headers.map((header) => <th key={header} className="px-3 py-2">{header}</th>)}</tr></thead><tbody>{rows.map((row) => <tr key={row[0]} className="border-t border-[#edf1f5]">{row.map((cell) => <td key={cell} className="px-3 py-3 font-semibold text-[#52657e]">{cell}</td>)}</tr>)}</tbody></table></div></div>; }
