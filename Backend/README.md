@@ -60,3 +60,17 @@ Run backend tests with:
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
 ```
+
+## Streamlit companion
+
+The optional Streamlit dashboard is a separate UI that calls this FastAPI service; it does not replace the Vercel frontend or host the API itself.
+
+From the repository root, install its dependencies and start it with:
+
+```powershell
+python -m pip install -r requirements.txt
+$env:BACKEND_API_URL = "http://localhost:8000/api"
+python -m streamlit run Backend/streamlit_app.py
+```
+
+For Streamlit Community Cloud, deploy `Backend/streamlit_app.py` from this repository. Add a Streamlit secret named `BACKEND_API_URL` with the deployed API base, for example `https://blood-bank-demand-shortage-prediction-1.onrender.com/api`. Keep the FastAPI service deployed separately on Render. After the initial Streamlit deployment, pushing updates to the connected GitHub branch triggers Streamlit's redeploy; no Vercel change is needed for this companion app.

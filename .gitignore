@@ -73,6 +73,7 @@ htmlcov/
 id_rsa*
 secrets/
 **/secrets/
+**/.streamlit/secrets.toml
 credentials.json
 **/credentials.json
 service-account*.json
