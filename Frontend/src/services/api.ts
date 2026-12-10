@@ -25,14 +25,17 @@ function normalizePredictionRequest(request: PredictionRequest): PredictionReque
 
 export async function predictDemand(request: PredictionRequest, period: string): Promise<ForecastResult> {
   const payload = normalizePredictionRequest(request);
-  const { data } = await apiClient.post<PredictionResponse>(apiRoutes.predict, payload);
+  const [{ data }, { data: modelData }] = await Promise.all([
+    apiClient.post<PredictionResponse>(apiRoutes.predict, payload),
+    apiClient.get<ApiModelComparison>(apiRoutes.modelComparison),
+  ]);
   const days = Number(period.match(/\d+/)?.[0] ?? 7);
   return {
     group: request.blood_group,
     demand: data.predicted_demand,
     period,
     dailyAverage: Number((data.predicted_demand / days).toFixed(2)),
-    model: "XGBoost",
+    model: modelData.demand_best_model || "Best Model",
     confidence: 0,
     forecast: [{ label: period, demand: data.predicted_demand }],
     modelPredictions: data.demand_model_predictions,

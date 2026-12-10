@@ -67,6 +67,8 @@ export interface ApiModelComparison {
     labels: string[];
     values: number[][];
   };
+  demand_best_model: string;
+  shortage_best_model: string;
   evaluated_at: string;
 }
 
@@ -135,10 +137,22 @@ export interface DemandModelMetric {
   r2: number;
 }
 
+export interface ConfusionMatrixEntry {
+  actual: string;
+  predicted: string;
+  count: number;
+}
+
+export interface ConfusionMatrix {
+  labels: string[];
+  entries: ConfusionMatrixEntry[];
+}
+
 export interface ClassificationModelMetric {
   model: string;
   accuracy: number;
   precision: number;
   recall: number;
   f1: number;
+  confusion_matrix?: ConfusionMatrix;
 }
